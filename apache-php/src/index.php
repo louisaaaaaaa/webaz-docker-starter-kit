@@ -34,7 +34,7 @@ function Objet($objet)
 }
 
 Flight::route('/', function() {
-    Flight::render('accueil');
+    Flight::render('plan');
 });
 
 Flight::route('/test-db', function () {
