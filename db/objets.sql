@@ -177,4 +177,3 @@ WHERE id=1;
 UPDATE objets
 SET obj_requis_id = 4
 WHERE id = 3;
-

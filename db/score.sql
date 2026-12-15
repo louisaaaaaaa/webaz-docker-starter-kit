@@ -1,0 +1,6 @@
+CREATE TABLE score (
+    id SERIAL PRIMARY KEY,
+    pseudo VARCHAR(50) NOT NULL,
+    temps INTEGER NOT NULL,
+    date_partie TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
