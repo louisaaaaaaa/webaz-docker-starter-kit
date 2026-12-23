@@ -1,4 +1,5 @@
-var map = L.map("map").setView([48.8407, 2.5929], 13);
+var map = L.map("map").setView([48.8407, 2.5929], 14);
+var marqueurs = [];
 
 L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   maxZoom: 19,
@@ -16,17 +17,44 @@ var intervalChrono = null;
 var tempsFinal = 0;
 
 
+
+
+
+function zoom() {
+  marqueurs.forEach(function(element) {
+    if (map.getZoom() >= element.zoomMin) {
+      if (!map.hasLayer(element.marker)) {
+        element.marker.addTo(map);
+      }
+    } else {
+      map.removeLayer(element.marker);
+    }
+  });
+}
+map.on("zoomend", zoom);
+
+function retirerObjet(marker) {
+  map.removeLayer(marker);
+
+  marqueurs = marqueurs.filter(function(element) {
+    return element.marker !== marker;
+  });
+}
+
+
+
+
+
 function demanderPseudo() {
 
-  pseudo = prompt("pour tenter ta chance, il te faut un pseudo");
+  pseudo = prompt("Pour tenter ta chance, il te faut un pseudo");
 
 
   while (pseudo === null || pseudo.trim() === "") {
-    pseudo = prompt("dévoile qui tu es !");
+    pseudo = prompt("Dévoile qui tu es !");
   }
 
   pseudo = pseudo.trim();
-
 
   debutChrono = Date.now();
 
@@ -45,8 +73,10 @@ function demanderPseudo() {
   }, 1000);
 }
 
-
 window.addEventListener("load", demanderPseudo);
+
+
+
 
 
 function afficherInventaire() {
@@ -61,6 +91,10 @@ function afficherInventaire() {
     zoneInventaire.appendChild(image);
   });
 }
+
+
+
+
 
 //afficher objet carte
 function afficherObjet(objet, objets) {
@@ -78,9 +112,16 @@ function afficherObjet(objet, objets) {
     iconAnchor: [objet.image_largeur / 2, objet.image_hauteur]
   });
 
-  var marker = L.marker([lat, long], { icon: icone })
-    .addTo(map)
-    .bindPopup(objet.nom);
+  var marker = L.marker([lat, long], {
+    icon: icone
+  }).bindPopup(objet.nom);
+
+  marqueurs.push({
+    marker: marker,
+    zoomMin: Number(objet.zoom) || 0
+  });
+
+  zoom();
 
 
   marker.on("click", function() {
@@ -89,7 +130,7 @@ function afficherObjet(objet, objets) {
     if (objet.type_objet === "recuperable") {
 
       inventaire.push(objet);
-      map.removeLayer(marker);
+      retirerObjet(marker);
       afficherInventaire();
 
       var message = "";
@@ -147,7 +188,7 @@ function afficherObjet(objet, objets) {
 
       if (cleInv) {
 
-        map.removeLayer(marker);
+      retirerObjet(marker);
 
         document.getElementById("message_jeu").innerHTML = `
           <h2>Coffre ouvert !</h2>
@@ -189,7 +230,7 @@ function afficherObjet(objet, objets) {
         </p>
       `;
 
-      map.removeLayer(marker);
+      retirerObjet(marker);
     }
 
 
@@ -219,7 +260,7 @@ function afficherObjet(objet, objets) {
 
         if (reponse === "0212") {
 
-          map.removeLayer(marker);
+      retirerObjet(marker);
 
           document.getElementById("message_jeu").innerHTML = `
             <h2>Code bon !</h2>
@@ -267,7 +308,7 @@ function afficherObjet(objet, objets) {
         </button>
       `;
 
-      map.removeLayer(marker);
+      retirerObjet(marker);
 
 //manque lien acceuil
 
@@ -275,6 +316,10 @@ function afficherObjet(objet, objets) {
 
   });
 }
+
+
+
+
 
 function terminerPartie() {
 
@@ -297,6 +342,10 @@ function terminerPartie() {
     console.log("Score enregistré", data);
   })
 }
+
+
+
+
 
 //récupère objet depuis api
 fetch("/api/objets")
