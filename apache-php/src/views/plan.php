@@ -34,6 +34,12 @@
             <div id="objets_inventaire"></div>
         </div>
     </div>
+    <div id='triche'>
+        <label>
+            <input type="checkbox" id='activer_triche'>
+            tricher
+        </label>
+    </div>
     <script src="/assets/js/plan.js"></script>
 </body>
 </html>

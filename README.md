@@ -1,3 +1,90 @@
+#PROJET WEB
+#SIDODO ET LOUISAG : ÉTOILES MONTANTES DU PING-PONG
+PABIOU Sidonie et REMAUD Louisa
+
+##I/ Présentation projet 
+(objectifs et contexte)
+
+##II/ Consignes d'installation et de déploiement 
+(comment utiliser les fichiers)
+Depuis le dossier qui contient docker-compose.yml, il faut exécuter la commande 'docker compose up -d' pour tout démarrer. Cinq choses sont ouvertes : Apache, PostgresSQL, PGAdmin, GeoSerber et GDAL. On peut alors accéder au jeu et aux différents sites : localhost:1234 pour le jeu ; localhost:5050 pour les bases de données (user : admin@admin.com/password : admin) ; localhost:8080/geoserver pour les cartes.
+
+Les bases de données peuvent être exécutés grace à docker-compose.yml, où les trois bases (dont l'exemple donné au début du projet) permettent la première initialisation.
+
+Pour la connexion à PGAdmin, voici les informations nécessaires : 
+-hôte : db
+-port : 5432
+-base : mydb
+-utilisateur : postgres
+-mdp : postgres
+
+##III/ Justification des choix techniques 
+
+  ###1. BDD
+Pour la base de données, nous avons réalisé dans VSCode un fichier nommé objets.sql, dans lequel nous avons implémenté les divers objets que nous souhaitions utiliser pour le jeu. Nous avons repris le modèle de base qui était donné, auquel nous avons ajouté des informatios qui étaient requises dans le cadre du jeu.
+Nous avons donc ajouté plusieurs colonnes pour spécifier comment serait utilisé l'objet en question. 
+Chacun a donc un nom, un identifiant, un type (parmis tous les objets utilisés et demandés : code, bloque_objet, bloque_code, final et recuperable), une description (finalement pas utilisée), une géométrie Point, un niveau de zoom à partir duquel il est visible sur la carte, un url qui correspond à son image, une largeur et une hauteur, un booléen pour savoir si l'objet est visible dès le début du jeu ou non (seulement ceux du début le sont), un indice (pas utilisé finalement), un code demandé ou donné si cela est le cas (pas pour tous les objets), et le lien entre un objet et un autre s'il n'est pas directement disponible.
+
+Nous avons de plus ajouté des contraintes pour s'assurer que tout fonctionne correctement : 
+Nous nous assurer pour trois endroits différents que les types d'objet aient les informations qu'ils ont besoin pour être corrects. Pour que le code focnitonne avec certains types d'objets, il est requis d'avoir certaines informations.
+Par exemple, lorsqu'on a un objet de bloque_objet, l'objet a besoin d'un autre objet pour être fonctionnel, donc obj_requis_id ne doit pas être nul pour que tout fasse sens dans le code.
+
+Cette création de la base de données, nous permet d'obtenir une table dans PGadmin, qui nous permet de vérifier nos données. Nous avons donc pu la remplir avec nos données que nous avions établies lors de la création des énigmes. Nous avons voulu créer une seule table pour toutes les informations car le traitement ensuite nous semblait plus évident de cette manière. Nous avons aussi pris la décision de mettre toutes les données associées à chaque objet directement dans ce tableau (même si certaines n'ont pas été utilisé au final), cela permet au final d'accéder aux informations depuis cette partie.
+
+  ###2. API
+Pour ce qui est de l'API, ce dernier permet le lien entre la BDD et l'interface web, nous avons donc réalisé ces commandes dans le fichier index.php. Nous avons chargé FlightPHP avec la ligne : require_once 'flight/Flight.php', et FlightPHP fait le lien entre les requêtes HTTP et les traitements PHP. Nous avons alors créé plusieurs routes API pour le service web. Nous nous assurons de plus que les résultats sont renvoyés en JSON avce la commande :     Flight::json($result).
+
+Nous avons une première route qui récupère les objets (api/objets), elle passe par plusieurs étapes pour réaliser ce qui est demandé. D'abord, on se connecte à PostgresSQL où elle récupère les objets et grâce à la foncion qui est créée au début du fichier index, elle transforme les objets selon cette fonction, les objets sont ensuite renvoyés en JSON. Dans notre cas, les objets sont ici tous récupérés et ensuite dans un autre fichier (plan.js) nous ferons appel uniquement à ceux qui sont demandés au début du jeu (grâce à debut_jeu, si la donnée est true ou non). Nous avons fait ce choix car dans le fichier, on accède aux interactions du jeu, et nous trouvions une cohérence à ce qu'il y ai l'appel aux objets présents dès le début du jeu dans cette partie, cela faisait une ensemble qui faisait sens.
+
+La seconde route permet de récupérer un objet grâce à son identifiant, implémenté dans la partie SQL (api/objets/N). Cela permet ensuite de pouvoir appeler les objets spécifiquement selon leur identifiant associé. La fonction PHP pg_query_admin permet d'exécuter une requëte SQL en envoyant les identifiants comme paramètres de la requëte SQL, pour éviter de construire directement la requête SQL avce une valeur de l'utilisateur.
+
+Finalement, le format JSON facilite les échanges entre serveur PHP et interface javascript. Pour ce qui est des géométries, nous avons créé une fonction Objet() qui convertie la géométrie en GeoJSON. On passe grâce à une fonction SQL de données PostGIS en représentation JSON (ST_AsGeoJSON(geom)), puis on transforme le GeoJSON en tableau PHP pour l'ajouter au résultat JSON. Cela permet d'accéder aux coordonnées en longitude et latitude, les coordonnées géographiques seront au format GeoJSON car cela est une structure facilement exploitable par LeafLet.
+
+  ###3. Interface web
+justifier choix librairie carto, justification leaflet et OSM, pourquoi cette carte poru les objets
+avce plan.js gère actions et interactions du jeu
+inventaire est géré en JS et récupérer à chaque objet récupéré
+
+  ###4. Méthode de calcul du score
+Pour ce qui est du calcul du score, nous sommes parties sur un score dépendant du temps de résolution de l'ensemble des énigmes par le joueur. Cela nous semblait le plus simple et intéressant à mettre en oeuvre quant aux énigmes que nous avons proposés. Nous avons commencé par créer une nouvelle table dans le dossier db, dans laquelle nous y ajouteron suatomatiqument les scores réalisés par les joueurs, cela permet de les enregistrer et d'avoir une base de données plus fournies. Les données enregistrées dans le fichier sont utiles pour ensuite créer le tableau Hall of Fame des meilleurs chronos, nous avons donc mis : un identifiant, le pseudo entré par le joueur, le chrono et la date de la partie.
+Le chrono se lance dès lors qu'un pseudo a été entré par le joueur et il s'arrête quand le dernier objet est cliqué. Cela est possible dans le fichier plan.js, grâce à la fonction terminerPartie(), qui arrête le chrono et calcul temps final en secondes. Le score est envoyé  POST api/score, dans index.php, et la route qui s'y trouve sauvegarde le score dans postgresSQL. Les données enregistrées dans le tableau crée en amont pourront donc être réutilisées, d'où l'intérêt de cette table.
+
+##IV/ Présentation et solutions des énigmes
+
+
+
+
+COMMENTER INDEX.PHP, PLAN.JS (autre maybe?)
+utilisation de vue.js et pas que js classique et dom
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 # Docker Starter Kit
 
 Construit un environnement Docker avec Apache+PHP+Flight, Postgres/PostGIS, pgAdmin, GeoServer.

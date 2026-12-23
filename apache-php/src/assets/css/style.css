@@ -74,3 +74,19 @@ div h2 {
 #entete #chrono {
     color: white;
 }
+
+#triche {
+    margin-top: 20px;
+    width: fit-content;
+    height: fit-content;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    background-color: #da26d4;
+    border: 2px solid pink;
+    border-radius: 10px;
+    font-size: 14px;
+}
+#triche label {
+    color: rgb(238, 238, 74);
+}
