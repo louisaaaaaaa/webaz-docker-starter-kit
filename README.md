@@ -15,7 +15,7 @@ Le projet web consistait donc à mettre en lien plusieurs types de services, pou
 -un tableau des scores, grâce au chronomètre pour voir qui sont les meilleurs joueurs.
 
 ## II/ Consignes d'installation et de déploiement 
-Depuis le dossier qui contient docker-compose.yml, il faut exécuter la commande 'docker compose up -d' pour tout démarrer. Cinq choses sont ouvertes : Apache, PostgresSQL, PGAdmin, GeoSerber et GDAL. On peut alors accéder au jeu et aux différents sites : localhost:1234 pour le jeu ; localhost:5050 pour les bases de données (user : admin@admin.com/password : admin) ; localhost:8080/geoserver pour les cartes.
+Depuis le terminal du dossier qui contient docker-compose.yml et les autres parties du projet, il faut exécuter la commande 'docker compose up -d --build' pour tout démarrer, Docker doit bien être installé avant de lancer le projet. Cinq choses sont ouvertes : Apache, PostgresSQL, PGAdmin, GeoSerber et GDAL. On peut alors accéder au jeu et aux différents sites : localhost:1234 pour le jeu ; localhost:5050 pour les bases de données (user : admin@admin.com/password : admin) ; localhost:8080/geoserver pour les cartes.
 
 Si certains objets ne s'affichent pas, peut-être que le niveau de zoom n'est pas celui requis pour que l'objet apparaisse sur la carte.
 
